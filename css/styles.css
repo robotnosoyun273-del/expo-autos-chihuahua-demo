@@ -2750,3 +2750,41 @@ dialog.vehicle-dialog[open] .vd-card {
     color: #16A34A;
     font-weight: 900;
 }
+
+/* ==========================================
+   AJUSTES MÓVILES — Simulador y encabezado (demo Expo Autos)
+   ========================================== */
+.simulator-layout > * { min-width: 0; }
+.sim-controls-card select,
+.sim-controls-card input { max-width: 100%; min-width: 0; }
+.sim-controls-card select { text-overflow: ellipsis; }
+
+@media (max-width: 960px) {
+    .simulator-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .sim-controls-card,
+    .sim-result-card { padding: 18px; gap: 18px; }
+    .sim-controls-card label { flex-wrap: wrap; gap: 4px 10px; }
+    .sim-terms-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sim-term-btn { font-size: 13px; padding: 0 4px; }
+    .sim-row { flex-wrap: wrap; gap: 2px 12px; }
+    .sim-row > *:last-child { margin-left: auto; text-align: right; }
+    .sim-selected-header { min-width: 0; }
+    .sim-selected-header h3 { font-size: 17px; }
+    .custom-order-callout { padding: 22px 18px; }
+    .custom-order-callout .btn { width: 100%; white-space: normal; justify-content: center; text-align: center; }
+    .brand-logo img { max-width: 150px; height: auto; }
+    .nav-actions { gap: 6px; }
+    .nav-actions .btn { padding-left: 12px; padding-right: 12px; }
+}
+
+@media (max-width: 960px) {
+    html, body { overflow-x: clip; }
+}
+
+@media (max-width: 600px) {
+    .sim-terms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sim-result-card .btn { white-space: normal; text-align: center; justify-content: center; line-height: 1.3; padding-left: 14px; padding-right: 14px; font-size: 13px; }
+}
