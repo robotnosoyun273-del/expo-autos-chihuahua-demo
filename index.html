@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Expo Autos Chihuahua — Pickups, SUVs y Seminuevos en Zona Centro</title>
+    <meta name="description" id="page-description"
+        content="Expo Autos: lote de seminuevos en Blvd. Díaz Ordaz #102 esq. Av. Juárez, Chihuahua. Pickups 4x4, SUVs y sedanes con papeles en regla, financiamiento y toma de auto a cuenta. WhatsApp 614 178 0055.">
+
+    <!-- Redirección rápida hacia el Panel Administrativo -->
+    <script>
+        (function () {
+            var h = window.location.hash.toLowerCase();
+            var s = new URLSearchParams(window.location.search);
+            if (h === '#admin' || h === '#editor' || s.get('admin') === '1' || s.get('edit') === 'true') {
+                window.location.replace('admin.html');
+            }
+        })();
+    </script>
+
+    <!-- Google Fonts: Montserrat + Inter & Material Symbols Outlined -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css?v=1">
+</head>
+
+<body>
+    <!-- ==========================================
+         1. TOPBAR INFORMATIVA
+         ========================================== -->
+    <div class="topbar" role="region" aria-label="Información rápida de contacto">
+        <div class="container topbar-inner">
+            <div class="topbar-left">
+                <a href="#ubicacion" class="topbar-item" id="topbar-address-link">
+                    <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                    <span id="topbar-address">Blvd. Díaz Ordaz #102 esq. Av. Juárez, Chihuahua</span>
+                </a>
+                <span class="topbar-sep" aria-hidden="true">•</span>
+                <span class="topbar-item topbar-hours">
+                    <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                    <span id="topbar-hours">Lun–Vie 9:00–19:00 · Sáb 9:30–17:00</span>
+                </span>
+                <span class="topbar-badge" id="topbar-affiliation" hidden>SOCIO ANCA</span>
+            </div>
+            <div class="topbar-right">
+                <a href="tel:+525554829100" class="topbar-item topbar-phone" id="topbar-phone">
+                    <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                    <span id="topbar-phone-text">(55) 5482-9100</span>
+                </a>
+                <a href="https://wa.me/525554829100" target="_blank" rel="noopener noreferrer"
+                    class="topbar-wa-pill" id="topbar-wa">
+                    <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                    <span>WhatsApp Directo</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         2. NAVBAR STICKY EJECUTIVA
+         ========================================== -->
+    <header class="site-header" id="site-header">
+        <div class="container nav-inner">
+            <a href="#" class="brand-logo" id="nav-logo" aria-label="Inicio">
+                Expo Autos
+            </a>
+
+            <nav class="nav-links-desktop" id="nav-links-desktop" aria-label="Navegación principal">
+                <!-- Links dinámicos -->
+            </nav>
+
+            <div class="nav-actions">
+                <a href="#citas" class="btn btn-outline-dark btn-sm nav-book-btn">
+                    <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                    <span>Agendar Manejo</span>
+                </a>
+                <a href="https://wa.me/525554829100" target="_blank" rel="noopener noreferrer"
+                    class="btn btn-primary btn-sm" id="nav-cta">
+                    <span>Cotizar por WhatsApp</span>
+                </a>
+                <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú"
+                    aria-expanded="false" aria-controls="mobile-nav-drawer">
+                    <span class="material-symbols-outlined" id="mobile-menu-icon" aria-hidden="true">menu</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+            <nav class="mobile-nav-links" id="mobile-nav-links" aria-label="Menú móvil"></nav>
+            <div class="mobile-nav-ctas">
+                <a href="#citas" class="btn btn-outline-dark" id="mobile-book-btn">
+                    <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                    <span>Agendar Prueba de Manejo</span>
+                </a>
+                <a href="https://wa.me/525554829100" target="_blank" rel="noopener noreferrer" class="btn btn-primary"
+                    id="mobile-wa-cta">
+                    <span>Atención por WhatsApp</span>
+                </a>
+                <a href="tel:+525554829100" class="btn btn-ghost-dark" id="mobile-phone-cta">
+                    Llamar a Piso de Ventas
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==========================================
+             3. HERO AUTOMOTRIZ + BUSCADOR RÁPIDO EMBEBIDO
+             ========================================== -->
+        <section class="hero-section" id="inicio">
+            <div class="hero-bg-carousel" id="hero-bg-carousel" aria-hidden="true">
+                <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1920&q=80"
+                    alt="" class="active">
+            </div>
+            <div class="hero-overlay" aria-hidden="true"></div>
+
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <div class="hero-eyebrow-row">
+                        <span class="hero-eyebrow" id="hero-eyebrow">INVENTARIO FÍSICO CERTIFICADO</span>
+                        <span class="hero-affiliation-chip" id="hero-affiliation" hidden>SOCIO ANCA</span>
+                    </div>
+
+                    <h1 class="hero-title" id="hero-title">
+                        Estrena un Seminuevo con <span class="text-highlight">Garantía Total</span> y Crédito en 24 Horas.
+                    </h1>
+
+                    <p class="hero-description" id="hero-description"></p>
+
+                    <ul class="hero-highlights" id="hero-highlights"></ul>
+
+                    <div class="hero-cta-group">
+                        <a href="#inventario" class="btn btn-primary btn-lg" id="hero-btn-primary">
+                            <span class="material-symbols-outlined" aria-hidden="true">directions_car</span>
+                            <span id="hero-btn-primary-text">Ver Inventario Disponible</span>
+                        </a>
+                        <a href="#citas" class="btn btn-dark-glass btn-lg" id="hero-btn-secondary">
+                            <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+                            <span id="hero-btn-secondary-text">Agendar Prueba de Manejo</span>
+                        </a>
+                    </div>
+
+                    <div class="hero-stats-grid" id="hero-stats-grid">
+                        <!-- Estadísticas dinámicas -->
+                    </div>
+                </div>
+
+                <!-- Buscador Rápido Embebido -->
+                <div class="hero-quick-search" role="search" aria-label="Buscador rápido de inventario">
+                    <div class="quick-search-header">
+                        <div class="quick-search-title">
+                            <span class="material-symbols-outlined" aria-hidden="true">manage_search</span>
+                            <span>Encuentra tu Próximo Auto</span>
+                        </div>
+                        <span class="quick-search-count" id="hero-available-pill">9 unidades</span>
+                    </div>
+
+                    <form id="hero-search-form" class="quick-search-grid">
+                        <div class="qs-field">
+                            <label for="qs-keyword">Marca o Modelo</label>
+                            <input type="search" id="qs-keyword" placeholder="Ej. Tacoma, CX-5, BMW, Jetta..."
+                                autocomplete="off">
+                        </div>
+
+                        <div class="qs-field">
+                            <label for="qs-body">Carrocería</label>
+                            <select id="qs-body">
+                                <option value="all">Todas las carrocerías</option>
+                                <option value="SUV">SUV &amp; Crossover</option>
+                                <option value="Pickup">Pickup &amp; 4x4</option>
+                                <option value="Sedán">Sedán</option>
+                                <option value="Hatchback">Hatchback</option>
+                                <option value="Deportivo">Deportivo</option>
+                                <option value="Clásico">Clásico</option>
+                            </select>
+                        </div>
+
+                        <div class="qs-field">
+                            <label for="qs-max-price">Precio Máximo</label>
+                            <select id="qs-max-price">
+                                <option value="0">Sin límite de precio</option>
+                                <option value="350000">Hasta $350,000 MXN</option>
+                                <option value="500000">Hasta $500,000 MXN</option>
+                                <option value="700000">Hasta $700,000 MXN</option>
+                                <option value="900000">Hasta $900,000 MXN</option>
+                                <option value="1200000">Hasta $1,200,000 MXN</option>
+                            </select>
+                        </div>
+
+                        <div class="qs-action">
+                            <button type="submit" class="btn btn-primary qs-submit-btn">
+                                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                                <span>Filtrar Catálogo</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. FRANJA ANIMADA (MARQUEE) + CHIPS DE MARCAS
+             ========================================== -->
+        <div class="trust-marquee-bar" aria-label="Respaldo y garantías">
+            <div class="marquee-viewport">
+                <div class="marquee-track" id="trust-marquee-track"></div>
+            </div>
+        </div>
+
+        <section class="brands-strip-section" aria-label="Filtrar rápido por marca">
+            <div class="container brands-strip-inner">
+                <span class="brands-strip-label">Marcas en piso (clic para filtrar):</span>
+                <div class="brands-chips-row" id="brands-chips-row"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             5. CATÁLOGO INTERACTIVO (#inventario)
+             ========================================== -->
+        <section id="inventario" class="section-block catalog-section">
+            <div class="container">
+                <div class="section-heading-row">
+                    <div>
+                        <span class="section-eyebrow">INVENTARIO CERTIFICADO</span>
+                        <h2 class="section-title">Unidades Disponibles para Entrega Inmediata</h2>
+                        <p class="section-subtitle">Haz clic en cualquier unidad para abrir su ficha técnica completa,
+                            galería, corrida financiera y enlace directo compartible.</p>
+                    </div>
+                    <div class="catalog-counter-badge">
+                        Mostrando <strong id="catalog-results-count">0</strong> vehículos
+                    </div>
+                </div>
+
+                <!-- Pestañas de Carrocería -->
+                <div class="bodytype-tabs-scroller">
+                    <div class="bodytype-tabs" id="catalog-body-tabs" role="group"
+                        aria-label="Filtrar por tipo de carrocería">
+                        <button type="button" class="body-tab active" data-body="all">Todos</button>
+                        <button type="button" class="body-tab" data-body="SUV">SUV</button>
+                        <button type="button" class="body-tab" data-body="Sedán">Sedán</button>
+                        <button type="button" class="body-tab" data-body="Pickup">Pickup</button>
+                        <button type="button" class="body-tab" data-body="Hatchback">Hatchback</button>
+                        <button type="button" class="body-tab" data-body="Deportivo">Deportivo</button>
+                        <button type="button" class="body-tab" data-body="Clásico">Clásico</button>
+                    </div>
+                </div>
+
+                <!-- Barra de Filtros en Tiempo Real -->
+                <div class="catalog-filters-bar">
+                    <div class="cf-search-box">
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                        <label for="cf-search" class="visually-hidden">Buscar marca, modelo, año o versión</label>
+                        <input type="search" id="cf-search" placeholder="Buscar por marca, modelo, año o versión..."
+                            autocomplete="off">
+                    </div>
+
+                    <div class="cf-select-group">
+                        <div class="cf-field">
+                            <label for="cf-price">Rango de Precio</label>
+                            <select id="cf-price">
+                                <option value="0">Cualquier precio</option>
+                                <option value="350000">Hasta $350,000</option>
+                                <option value="500000">Hasta $500,000</option>
+                                <option value="700000">Hasta $700,000</option>
+                                <option value="900000">Hasta $900,000</option>
+                                <option value="1200000">Hasta $1,200,000</option>
+                            </select>
+                        </div>
+
+                        <div class="cf-field">
+                            <label for="cf-transmission">Transmisión</label>
+                            <select id="cf-transmission">
+                                <option value="all">Todas</option>
+                                <option value="Automática">Automática / DSG</option>
+                                <option value="Manual">Manual / Estándar</option>
+                                <option value="CVT">CVT</option>
+                            </select>
+                        </div>
+
+                        <div class="cf-field">
+                            <label for="cf-sort">Ordenar por</label>
+                            <select id="cf-sort">
+                                <option value="featured">Destacados primero</option>
+                                <option value="price-asc">Menor precio</option>
+                                <option value="price-desc">Mayor precio</option>
+                                <option value="year-desc">Más recientes</option>
+                            </select>
+                        </div>
+
+                        <button type="button" class="btn btn-ghost-dark btn-sm" id="cf-reset-btn" hidden>
+                            <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+                            <span>Limpiar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid de Tarjetas de Vehículos -->
+                <div class="vehicles-grid" id="vehicles-grid"></div>
+
+                <!-- Banner inferior de búsqueda bajo pedido -->
+                <div class="custom-order-callout">
+                    <div class="custom-order-text">
+                        <h3>¿Buscas un modelo, versión o blindaje en específico?</h3>
+                        <p>Localizamos y certificamos la unidad exacta que necesitas con respaldo legal completo.</p>
+                    </div>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary"
+                        id="btn-custom-order-wa">
+                        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                        <span>Solicitar Búsqueda por WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             6. SIMULADOR DE FINANCIAMIENTO (#simulador)
+             ========================================== -->
+        <section id="simulador" class="section-block dark-section simulator-section">
+            <div class="container">
+                <div class="section-heading-row">
+                    <div>
+                        <span class="section-eyebrow eyebrow-accent">CRÉDITO AUTOMOTRIZ A TU MEDIDA</span>
+                        <h2 class="section-title text-white">Simulador de Financiamiento en Vivo</h2>
+                        <p class="section-subtitle text-slate-light" id="sim-banks-subtitle">
+                            Calcula tu enganche y mensualidad aproximada al instante y solicita tu pre-aprobación por
+                            WhatsApp.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="simulator-layout">
+                    <!-- Controles -->
+                    <div class="sim-controls-card">
+                        <div class="sim-field">
+                            <label for="sim-vehicle-select">1. Selecciona el Vehículo del Inventario</label>
+                            <select id="sim-vehicle-select"></select>
+                        </div>
+
+                        <div class="sim-field">
+                            <div class="sim-slider-top">
+                                <label for="sim-down-slider">2. Porcentaje de Enganche</label>
+                                <div class="sim-slider-readout">
+                                    <strong id="sim-down-pct-label">30%</strong>
+                                    <span id="sim-down-mxn-label">($155,700 MXN)</span>
+                                </div>
+                            </div>
+                            <input type="range" id="sim-down-slider" min="20" max="70" step="5" value="30">
+                            <div class="sim-range-marks">
+                                <span id="sim-min-pct-mark">20% mín.</span>
+                                <span>45%</span>
+                                <span id="sim-max-pct-mark">70% máx.</span>
+                            </div>
+                        </div>
+
+                        <div class="sim-field">
+                            <span class="sim-label">3. Elige el Plazo en Meses</span>
+                            <div class="sim-terms-grid" id="sim-terms-grid" role="group"
+                                aria-label="Plazo de financiamiento en meses"></div>
+                        </div>
+
+                        <div class="sim-requirements-box">
+                            <h4>
+                                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+                                Requisitos básicos para pre-aprobación
+                            </h4>
+                            <ul id="sim-requirements-list"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Desglose en Vivo -->
+                    <div class="sim-result-card">
+                        <div class="sim-selected-header">
+                            <img src="" alt="" id="sim-vehicle-thumb" class="sim-vehicle-thumb">
+                            <div>
+                                <span class="sim-tag">CORRIDA ESTIMADA</span>
+                                <h3 id="sim-vehicle-title">Selecciona una unidad</h3>
+                                <p id="sim-vehicle-meta"></p>
+                            </div>
+                        </div>
+
+                        <dl class="sim-breakdown-list">
+                            <div class="sim-row">
+                                <dt>Precio de Contado</dt>
+                                <dd id="sim-out-price">$0 MXN</dd>
+                            </div>
+                            <div class="sim-row">
+                                <dt id="sim-out-down-label">Enganche (30%)</dt>
+                                <dd class="text-accent" id="sim-out-down">$0 MXN</dd>
+                            </div>
+                            <div class="sim-row">
+                                <dt>Monto a Financiar</dt>
+                                <dd id="sim-out-financed">$0 MXN</dd>
+                            </div>
+                            <div class="sim-row">
+                                <dt>Plazo y Tasa Anual Ref.</dt>
+                                <dd id="sim-out-rate">48 meses · 14.99% anual</dd>
+                            </div>
+                        </dl>
+
+                        <div class="sim-monthly-highlight">
+                            <span class="sim-monthly-eyebrow">MENSUALIDAD ESTIMADA</span>
+                            <div class="sim-monthly-amount">
+                                <strong id="sim-out-monthly">$0</strong>
+                                <span>MXN / mes</span>
+                            </div>
+                            <span class="sim-banks-line" id="sim-out-banks">Alianzas: BBVA · Scotiabank · Banorte ·
+                                Santander</span>
+                        </div>
+
+                        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg btn-block"
+                            id="sim-wa-cta">
+                            <span class="material-symbols-outlined" aria-hidden="true">send</span>
+                            <span>Solicitar Pre-Aprobación por WhatsApp</span>
+                        </a>
+
+                        <p class="sim-disclaimer" id="sim-out-disclaimer"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             7. POR QUÉ ELEGIRNOS (#por-que-elegirnos)
+             ========================================== -->
+        <section id="por-que-elegirnos" class="section-block pillars-section">
+            <div class="container">
+                <div class="section-heading-center">
+                    <span class="section-eyebrow">COMPRA 100% SEGURA</span>
+                    <h2 class="section-title">¿Por Qué Estrenar con Nosotros?</h2>
+                    <p class="section-subtitle">Respaldamos tu patrimonio con procesos formales de agencia, revisión
+                        mecánica certificada y certeza jurídica total.</p>
+                </div>
+
+                <div class="pillars-grid" id="pillars-grid"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             8. VENDE O DA TU AUTO A CUENTA (#vende-tu-auto)
+             ========================================== -->
+        <section id="vende-tu-auto" class="section-block dark-section tradein-section">
+            <div class="container tradein-grid">
+                <div class="tradein-copy">
+                    <span class="section-eyebrow eyebrow-accent" id="trade-eyebrow">VALUACIÓN TRANSPARENTE</span>
+                    <h2 class="section-title text-white" id="trade-title">¿Quieres Vender o Dar tu Auto a Cuenta?</h2>
+                    <p class="section-subtitle text-slate-light" id="trade-desc"></p>
+
+                    <div class="tradein-steps" id="trade-steps"></div>
+                </div>
+
+                <div class="tradein-form-card">
+                    <h3>Solicita la Pre-Valuación de tu Auto</h3>
+                    <p>Recibe una propuesta formal directo en tu WhatsApp sin compromiso.</p>
+
+                    <form id="tradein-form" class="auto-form">
+                        <div class="form-grid-2">
+                            <div class="form-field">
+                                <label for="tr-make-model">Marca y Modelo <span aria-hidden="true">*</span></label>
+                                <input type="text" id="tr-make-model" required placeholder="Ej. Mazda 3, Honda CR-V...">
+                            </div>
+                            <div class="form-field">
+                                <label for="tr-year">Año <span aria-hidden="true">*</span></label>
+                                <input type="number" id="tr-year" min="1960" max="2027" required placeholder="Ej. 2021">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-field">
+                                <label for="tr-mileage">Kilometraje Aprox. <span aria-hidden="true">*</span></label>
+                                <input type="number" id="tr-mileage" min="0" step="500" required
+                                    placeholder="Ej. 42000">
+                            </div>
+                            <div class="form-field">
+                                <label for="tr-intent">Modalidad de Interés</label>
+                                <select id="tr-intent">
+                                    <option value="Dar a cuenta por un seminuevo">Darlo a cuenta (Enganche)</option>
+                                    <option value="Venta directa de contado">Venderlo de contado hoy</option>
+                                    <option value="Consignación segura">Dejarlo a consignación</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="tr-condition">Versión, Factura y Estado General <span
+                                    aria-hidden="true">*</span></label>
+                            <input type="text" id="tr-condition" required
+                                placeholder="Ej. Grand Touring, factura original, único dueño, todo pagado">
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-field">
+                                <label for="tr-name">Tu Nombre <span aria-hidden="true">*</span></label>
+                                <input type="text" id="tr-name" autocomplete="name" required
+                                    placeholder="Ej. Carlos Méndez">
+                            </div>
+                            <div class="form-field">
+                                <label for="tr-phone">Tu Teléfono / WhatsApp</label>
+                                <input type="tel" id="tr-phone" autocomplete="tel" placeholder="Ej. 55 1234 5678">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            <span class="material-symbols-outlined" aria-hidden="true">currency_exchange</span>
+                            <span>Enviar Propuesta por WhatsApp</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             9. AGENDA TU PRUEBA DE MANEJO / VISITA (#citas)
+             ========================================== -->
+        <section id="citas" class="section-block booking-section">
+            <div class="container">
+                <div class="section-heading-center">
+                    <span class="section-eyebrow">AGENDA EN LÍNEA EN TIEMPO REAL</span>
+                    <h2 class="section-title">Agenda tu Prueba de Manejo o Visita a Sucursal</h2>
+                    <p class="section-subtitle">Selecciona el día y horario disponible. Apartamos tu espacio en nuestra
+                        agenda para tener la unidad limpia y lista a tu llegada.</p>
+                </div>
+
+                <div class="booking-card-shell">
+                    <form id="testdrive-booking-form" class="booking-split-grid">
+                        <!-- Columna Izquierda: Calendario y Horarios -->
+                        <div class="booking-cal-panel">
+                            <div class="cal-header-bar">
+                                <span class="cal-step-badge">1. Elige Fecha y Hora</span>
+                                <div class="cal-month-controls">
+                                    <button type="button" class="cal-arrow-btn" id="cal-prev-month"
+                                        aria-label="Mes anterior">
+                                        <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                                    </button>
+                                    <strong class="cal-month-name" id="cal-month-label"></strong>
+                                    <button type="button" class="cal-arrow-btn" id="cal-next-month"
+                                        aria-label="Mes siguiente">
+                                        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="cal-weekdays" aria-hidden="true">
+                                <span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span>
+                            </div>
+                            <div class="cal-days-grid" id="cal-days-grid"></div>
+
+                            <div class="cal-slots-wrap">
+                                <div class="cal-slots-title" id="cal-slots-label">Horarios disponibles:</div>
+                                <div class="cal-slots-chips" id="cal-slots-grid"></div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Vehículo, Sucursal y Datos del Cliente -->
+                        <div class="booking-details-panel">
+                            <span class="cal-step-badge">2. Unidad de Interés y Datos</span>
+
+                            <div class="form-field">
+                                <label for="bk-vehicle">Vehículo que deseas probar o inspeccionar</label>
+                                <select id="bk-vehicle" name="vehicleId"></select>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div class="form-field">
+                                    <label for="bk-type">Tipo de Cita</label>
+                                    <select id="bk-type" name="appointmentType">
+                                        <option value="Prueba de Manejo">Prueba de Manejo</option>
+                                        <option value="Visita e Inspección Física">Visita e Inspección Física</option>
+                                        <option value="Prueba + Avalúo Toma a Cuenta">Prueba + Avalúo Toma a Cuenta
+                                        </option>
+                                        <option value="Trámite de Crédito Automotriz">Trámite de Crédito Automotriz
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="form-field" id="bk-branch-wrap">
+                                    <label for="bk-branch">Sucursal</label>
+                                    <select id="bk-branch" name="branchId"></select>
+                                </div>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div class="form-field">
+                                    <label for="bk-name">Tu Nombre Completo <span aria-hidden="true">*</span></label>
+                                    <input type="text" id="bk-name" autocomplete="name" required
+                                        placeholder="Ej. Roberto Morales">
+                                </div>
+                                <div class="form-field">
+                                    <label for="bk-phone">Tu WhatsApp / Teléfono <span
+                                            aria-hidden="true">*</span></label>
+                                    <input type="tel" id="bk-phone" autocomplete="tel" required
+                                        placeholder="Ej. 55 4821 9034">
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="bk-notes">Comentarios opcionales</label>
+                                <input type="text" id="bk-notes"
+                                    placeholder="Ej. Voy con mi mecánico / Quiero revisar corrida a 48 meses">
+                            </div>
+
+                            <div class="booking-selection-pill" id="bk-selection-pill">
+                                Selecciona fecha y horario en el calendario
+                            </div>
+
+                            <p class="booking-error-msg" id="bk-error-msg" role="alert"></p>
+
+                            <button type="submit" class="btn btn-primary btn-lg btn-block">
+                                <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+                                <span>Confirmar Cita y Abrir WhatsApp</span>
+                            </button>
+
+                            <!-- Caja de éxito tras agendar -->
+                            <div class="booking-success-banner" id="bk-success-banner" hidden role="status"
+                                aria-live="polite">
+                                <div class="booking-success-top">
+                                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                                    <div>
+                                        <strong>¡Tu cita quedó registrada en nuestra agenda!</strong>
+                                        <p id="bk-success-text"></p>
+                                    </div>
+                                </div>
+                                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm"
+                                    id="bk-success-wa-link">
+                                    Enviar Confirmación en WhatsApp &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             10. TESTIMONIOS VERIFICADOS (#testimonios)
+             ========================================== -->
+        <section id="testimonios" class="section-block reviews-section">
+            <div class="container">
+                <div class="section-heading-center">
+                    <span class="section-eyebrow">CLIENTES SATISFECHOS</span>
+                    <h2 class="section-title">Experiencias Reales de Compradores</h2>
+                    <p class="section-subtitle">Cientos de conductores estrenan cada año con total tranquilidad legal y
+                        mecánica.</p>
+                </div>
+
+                <div class="reviews-grid" id="reviews-grid"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             11. UBICACIÓN Y SUCURSALES (#ubicacion)
+             ========================================== -->
+        <section id="ubicacion" class="section-block location-section">
+            <div class="container">
+                <div class="section-heading-row">
+                    <div>
+                        <span class="section-eyebrow">VISÍTANOS EN PISO DE EXHIBICIÓN</span>
+                        <h2 class="section-title">Ubicación, Sucursales y Horarios</h2>
+                        <p class="section-subtitle" id="loc-reference-text"></p>
+                    </div>
+                    <div class="branch-switcher" id="location-branch-tabs" role="group"
+                        aria-label="Seleccionar sucursal" hidden></div>
+                </div>
+
+                <div class="location-grid">
+                    <div class="location-info-card">
+                        <div class="loc-card-top">
+                            <span class="loc-badge">PISO DE VENTAS ESTABLECIDO</span>
+                            <h3 id="loc-branch-name">Sucursal Principal</h3>
+                        </div>
+
+                        <ul class="loc-details-list">
+                            <li>
+                                <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                                <div>
+                                    <strong>Dirección</strong>
+                                    <p id="loc-branch-address"></p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                                <div>
+                                    <strong>Horarios de Atención</strong>
+                                    <p id="loc-branch-hours"></p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                                <div>
+                                    <strong>Teléfonos Directos</strong>
+                                    <p id="loc-branch-phones"></p>
+                                </div>
+                            </li>
+                        </ul>
+
+                        <div class="loc-actions-row">
+                            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light"
+                                id="loc-btn-maps">
+                                <span class="material-symbols-outlined" aria-hidden="true">map</span>
+                                <span>Cómo Llegar</span>
+                            </a>
+                            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary"
+                                id="loc-btn-wa">
+                                <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                                <span>Escribir a esta Sucursal</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="location-map-frame">
+                        <iframe id="location-map-iframe" src="" width="100%" height="100%" style="border:0;"
+                            allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                            title="Mapa de ubicación del lote de autos"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================
+         12. FOOTER OSCURO AUTOMOTRIZ
+         ========================================== -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-col-brand">
+                <div class="footer-logo" id="footer-logo">Expo Autos</div>
+                <p class="footer-desc" id="footer-desc"></p>
+                <div class="footer-socials" id="footer-socials"></div>
+            </div>
+
+            <div class="footer-col">
+                <h4>Explorar</h4>
+                <ul class="footer-links" id="footer-nav-links"></ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Horarios</h4>
+                <ul class="footer-hours-list">
+                    <li id="footer-hours-week"></li>
+                    <li id="footer-hours-sat"></li>
+                    <li id="footer-hours-sun"></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Contacto Directo</h4>
+                <ul class="footer-contact-list">
+                    <li id="footer-phone"></li>
+                    <li id="footer-email"></li>
+                    <li id="footer-address"></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="container footer-bottom">
+            <p id="footer-copyright"></p>
+            <div class="footer-bottom-links">
+                <a href="#ubicacion">Aviso de Privacidad</a>
+                <span>•</span>
+                <a href="admin.html" class="footer-admin-link">⚙️ Panel Operativo (/admin)</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ACCESO RÁPIDO AL PANEL ADMIN (Esquina inferior izquierda discreta) -->
+    <a href="admin.html" class="admin-fab-shortcut" title="Abrir panel administrativo de inventario y citas"
+        aria-label="Abrir panel administrativo">
+        <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+        <span>Admin Inventario</span>
+    </a>
+
+    <!-- WHATSAPP FLOTANTE -->
+    <a href="https://wa.me/525554829100" target="_blank" rel="noopener noreferrer" class="whatsapp-fab"
+        id="whatsapp-fab" aria-label="Contactar por WhatsApp">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true">
+            <path
+                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+        </svg>
+    </a>
+
+    <!-- ==========================================
+         MODAL NATIVO DE FICHA TÉCNICA CON URL COMPARTIBLE (?auto=id)
+         ========================================== -->
+    <dialog id="vehicle-detail-dialog" class="vehicle-dialog" closedby="any" aria-labelledby="vd-title">
+        <div class="vd-card">
+            <header class="vd-header">
+                <div class="vd-header-titles">
+                    <div class="vd-badges-row">
+                        <span class="vd-status-pill" id="vd-status-pill">Disponible</span>
+                        <span class="vd-promo-badge" id="vd-promo-badge"></span>
+                    </div>
+                    <h2 id="vd-title" class="vd-title">Marca Modelo</h2>
+                    <p id="vd-subtitle" class="vd-subtitle"></p>
+                </div>
+
+                <div class="vd-header-actions">
+                    <button type="button" class="btn-share-link" id="vd-copy-link-btn"
+                        title="Copiar enlace directo a este vehículo">
+                        <span class="material-symbols-outlined" aria-hidden="true">share</span>
+                        <span id="vd-copy-link-text">Copiar enlace</span>
+                    </button>
+                    <button type="button" class="vd-close-btn" id="vd-close-btn" aria-label="Cerrar ficha técnica">
+                        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="vd-body">
+                <!-- Galería + Resumen de Precio -->
+                <div class="vd-top-grid">
+                    <div class="vd-gallery">
+                        <div class="vd-main-photo-wrap">
+                            <img src="" alt="" id="vd-main-photo" class="vd-main-photo">
+                            <div class="vd-photo-ribbon" id="vd-photo-ribbon" hidden>APARTADO</div>
+                        </div>
+                        <div class="vd-thumbs-row" id="vd-thumbs-row" role="group" aria-label="Miniaturas del vehículo">
+                        </div>
+                    </div>
+
+                    <div class="vd-summary-col">
+                        <div class="vd-price-box">
+                            <div class="vd-price-main">
+                                <span class="vd-price-label">PRECIO DE CONTADO</span>
+                                <strong class="vd-price-value" id="vd-price-value">$0</strong>
+                                <span class="vd-price-curr">MXN</span>
+                            </div>
+                            <div class="vd-monthly-box">
+                                <span class="vd-monthly-label">FINANCIAMIENTO ESTIMADO</span>
+                                <strong class="vd-monthly-value" id="vd-monthly-value">Desde $0/mes</strong>
+                                <small id="vd-monthly-hint">Con 30% de enganche a 48 meses</small>
+                            </div>
+                        </div>
+
+                        <!-- Acciones de Conversión Rápidas -->
+                        <div class="vd-cta-stack">
+                            <a href="#" target="_blank" rel="noopener noreferrer"
+                                class="btn btn-whatsapp btn-lg btn-block" id="vd-wa-reserve-btn">
+                                <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                                <span id="vd-wa-reserve-text">Apartar / Cotizar por WhatsApp</span>
+                            </a>
+
+                            <div class="vd-secondary-ctas">
+                                <button type="button" class="btn btn-primary" id="vd-btn-calc-finance">
+                                    <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+                                    <span>Calcular Financiamiento</span>
+                                </button>
+                                <button type="button" class="btn btn-outline-dark" id="vd-btn-book-drive">
+                                    <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                                    <span>Agendar Prueba de Manejo</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tabla rápida de especificaciones clave -->
+                        <div class="vd-quick-specs" id="vd-quick-specs"></div>
+                    </div>
+                </div>
+
+                <!-- Documentación & Ficha Técnica Completa -->
+                <div class="vd-details-grid">
+                    <div class="vd-section-card">
+                        <h3>
+                            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+                            Documentación y Ficha Técnica
+                        </h3>
+                        <dl class="vd-specs-table" id="vd-specs-table"></dl>
+                    </div>
+
+                    <div class="vd-section-card">
+                        <h3>
+                            <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+                            Equipamiento Destacado
+                        </h3>
+                        <ul class="vd-features-list" id="vd-features-list"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Scripts -->
+    <script src="js/config-v2.js?v=1"></script>
+    <script src="js/data-service.js?v=1"></script>
+    <script src="js/app-v2.js?v=1"></script>
+</body>
+
+</html>

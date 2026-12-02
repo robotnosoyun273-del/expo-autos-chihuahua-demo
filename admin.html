@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="images/logo-icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Operativo — Expo Autos Chihuahua</title>
+
+    <!-- Fonts & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="css/admin.css?v=1">
+</head>
+
+<body>
+    <!-- Pantalla opcional de bloqueo por PIN (desactivada por defecto en config.security.pinEnabled = false) -->
+    <section id="pin-lock-screen" class="pin-lock-screen" hidden aria-labelledby="pin-lock-title">
+        <div class="pin-lock-card">
+            <div class="pin-lock-icon">
+                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            </div>
+            <div class="topbar-eyebrow" id="pin-dealer-name">Expo Autos</div>
+            <h1 id="pin-lock-title" class="pin-lock-title">Acceso Operativo al Lote</h1>
+            <p class="pin-lock-desc">Ingresa tu PIN para administrar inventario de unidades, agenda de pruebas de manejo
+                y parámetros financieros.</p>
+
+            <form id="pin-unlock-form" class="pin-form">
+                <div class="field">
+                    <label for="pin-unlock-input">PIN de Acceso</label>
+                    <div class="pin-input-wrap">
+                        <input type="password" id="pin-unlock-input" name="pin" inputmode="numeric"
+                            autocomplete="current-password" maxlength="16" required placeholder="••••">
+                        <button type="button" class="icon-btn pin-eye-btn" id="btn-toggle-unlock-pin"
+                            aria-pressed="false" aria-label="Mostrar PIN">
+                            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                        </button>
+                    </div>
+                    <span class="hint" id="pin-demo-hint" hidden>PIN predeterminado de demostración:
+                        <strong>1234</strong></span>
+                </div>
+
+                <p id="pin-error-msg" class="form-error-text" role="alert"></p>
+
+                <button type="submit" class="btn-primary" style="width: 100%;">
+                    <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
+                    Desbloquear Panel
+                </button>
+                <a href="index.html" class="btn-secondary" style="width: 100%;">
+                    &larr; Volver al Catálogo Público
+                </a>
+            </form>
+        </div>
+    </section>
+
+    <div class="admin-shell" id="admin-shell">
+        <!-- Header del Admin (Muestra logo/nombre de solo lectura desde config-v2.js) -->
+        <header class="admin-topbar">
+            <div class="topbar-brand">
+                <div class="brand-logo-slot" id="admin-brand-logo" aria-hidden="true">
+                    <span class="material-symbols-outlined">directions_car</span>
+                </div>
+                <div>
+                    <div class="topbar-eyebrow">Panel Operativo de Ventas y Agenda</div>
+                    <h1 class="topbar-title" id="admin-dealer-title">Expo Autos</h1>
+                </div>
+                <span class="sync-pill" id="sync-state-pill">Configuración Base</span>
+            </div>
+
+            <div class="topbar-actions">
+                <div id="admin-status" class="admin-status" role="status" aria-live="polite"></div>
+                <button type="button" class="btn-secondary btn-sm" id="btn-lock-now"
+                    title="Bloquear sesión del panel con PIN" hidden>
+                    <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+                    Bloquear
+                </button>
+                <button type="button" class="btn-secondary btn-sm" id="btn-reset-defaults"
+                    title="Restaurar valores originales de config-v2.js">
+                    <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+                    Restaurar Original
+                </button>
+                <button type="button" class="btn-secondary btn-sm" id="btn-export-config"
+                    title="Descargar archivo config-v2.js actualizado para producción">
+                    <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                    Descargar config-v2.js
+                </button>
+                <a href="index.html" class="btn-primary btn-sm" id="btn-view-live">
+                    <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                    Ver Catálogo en Vivo
+                </a>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <!-- KPIs Superiores -->
+            <section class="kpi-grid" aria-label="Indicadores operativos del lote">
+                <div class="kpi-card">
+                    <div class="kpi-icon kpi-blue">
+                        <span class="material-symbols-outlined" aria-hidden="true">directions_car</span>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Inventario (Disp. / Apart. / Vend.)</div>
+                        <div class="kpi-value kpi-mono" id="kpi-inventory-breakdown">0 / 0 / 0</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon kpi-amber">
+                        <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Citas de Manejo Activas</div>
+                        <div class="kpi-value" id="kpi-appointments-count">0 activas</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon kpi-slate">
+                        <span class="material-symbols-outlined" aria-hidden="true">percent</span>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Enganche Mín. / Tasa Anual</div>
+                        <div class="kpi-value kpi-mono" id="kpi-financing-summary">20% · 14.99%</div>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon kpi-green">
+                        <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                    </div>
+                    <div>
+                        <div class="kpi-label">WhatsApp Piso de Ventas</div>
+                        <div class="kpi-value kpi-mono" id="kpi-whatsapp">+52 55 5482 9100</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Barra de 4 Pestañas Accesibles (modern-web-guidance: tabs) -->
+            <div class="tabs-container">
+                <div class="admin-tablist" role="tablist" aria-label="Módulos operativos del lote">
+                    <button type="button" role="tab" id="tab-inventory" aria-selected="true">
+                        <span class="material-symbols-outlined" aria-hidden="true">directions_car</span>
+                        <span>Inventario de Autos</span>
+                    </button>
+                    <button type="button" role="tab" id="tab-calendar" aria-selected="false">
+                        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+                        <span>Calendario de Citas</span>
+                    </button>
+                    <button type="button" role="tab" id="tab-financing" aria-selected="false">
+                        <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
+                        <span>Simulador de Financiamiento</span>
+                    </button>
+                    <button type="button" role="tab" id="tab-contact" aria-selected="false">
+                        <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+                        <span>Contacto, Horarios y Sucursales</span>
+                    </button>
+                </div>
+
+                <!-- ==========================================
+                     MÓDULO 1: INVENTARIO DE AUTOS (CRUD COMPLETO)
+                     ========================================== -->
+                <div role="tabpanel" id="panel-inventory" aria-labelledby="tab-inventory">
+                    <div class="panel-box">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Inventario de Vehículos Seminuevos</h2>
+                                <p>Agrega, edita, duplica o elimina unidades. Cambia el estatus entre
+                                    <strong>Disponible</strong>, <strong>Apartado</strong> y <strong>Vendido</strong>
+                                    con un clic y sube fotografías optimizadas directamente desde tu computadora o
+                                    celular.</p>
+                            </div>
+                            <button type="button" class="btn-primary" id="btn-add-vehicle">
+                                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                                Agregar Vehículo
+                            </button>
+                        </div>
+
+                        <div class="toolbar-row">
+                            <search class="search-wrapper">
+                                <form id="vehicle-search-form" action="#" method="GET">
+                                    <label for="search-vehicles" class="visually-hidden">Buscar vehículos</label>
+                                    <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+                                    <input type="search" id="search-vehicles" name="q"
+                                        placeholder="Buscar por marca, modelo, año, versión o carrocería..."
+                                        autocorrect="off" autocapitalize="none" spellcheck="false">
+                                </form>
+                            </search>
+
+                            <div class="status-filter-pills" role="group" aria-label="Filtrar inventario por estatus">
+                                <button type="button" class="filter-pill active" data-inv-status="all">Todos</button>
+                                <button type="button" class="filter-pill" data-inv-status="available">🟢 Disponibles</button>
+                                <button type="button" class="filter-pill" data-inv-status="reserved">🟡 Apartados</button>
+                                <button type="button" class="filter-pill" data-inv-status="sold">🔴 Vendidos</button>
+                            </div>
+
+                            <div class="toolbar-hint" id="vehicles-count-label">0 vehículos</div>
+                        </div>
+
+                        <div tabindex="0" role="region" aria-labelledby="inventory-caption" class="table-wrapper">
+                            <table class="crud-table inventory-table" id="inventory-table">
+                                <caption id="inventory-caption" class="visually-hidden">
+                                    Inventario editable de vehículos seminuevos
+                                </caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Vehículo</th>
+                                        <th scope="col">Precio Contado</th>
+                                        <th scope="col">Km / Transmisión</th>
+                                        <th scope="col">Estatus Rápido (1 Clic)</th>
+                                        <th scope="col" class="col-actions">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     MÓDULO 2: CALENDARIO DE CITAS (MES | DÍA/SEMANA | LISTA)
+                     ========================================== -->
+                <div role="tabpanel" id="panel-calendar" aria-labelledby="tab-calendar" hidden>
+                    <div class="panel-box">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Agenda de Pruebas de Manejo y Visitas</h2>
+                                <p>Gestiona todas las citas agendadas en línea o registradas manualmente. Bloquea horas
+                                    con un clic y envía confirmaciones o recordatorios directo al WhatsApp del cliente.
+                                </p>
+                            </div>
+                            <div class="header-btn-group">
+                                <button type="button" class="btn-secondary btn-sm" id="btn-clear-demo-apts" hidden>
+                                    <span class="material-symbols-outlined" aria-hidden="true">cleaning_services</span>
+                                    Limpiar Citas Muestra
+                                </button>
+                                <button type="button" class="btn-secondary" id="btn-open-schedule">
+                                    <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+                                    Días Hábiles y Bloqueos
+                                </button>
+                                <button type="button" class="btn-primary" id="btn-add-appointment">
+                                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                                    Nueva Cita Manual
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="cal-admin-toolbar">
+                            <div class="segmented-views" role="group" aria-label="Cambiar vista del calendario">
+                                <button type="button" class="seg-btn active" data-cal-view="month">
+                                    <span class="material-symbols-outlined" aria-hidden="true">calendar_view_month</span>
+                                    Mes
+                                </button>
+                                <button type="button" class="seg-btn" data-cal-view="day">
+                                    <span class="material-symbols-outlined" aria-hidden="true">view_day</span>
+                                    Día / Horarios
+                                </button>
+                                <button type="button" class="seg-btn" data-cal-view="list">
+                                    <span class="material-symbols-outlined"
+                                        aria-hidden="true">format_list_bulleted</span>
+                                    Lista
+                                </button>
+                            </div>
+
+                            <div class="cal-period-nav" id="cal-period-nav-wrap">
+                                <button type="button" class="icon-btn" id="cal-admin-prev" aria-label="Periodo anterior">
+                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                                </button>
+                                <button type="button" class="btn-secondary btn-sm" id="cal-admin-today">Hoy</button>
+                                <button type="button" class="icon-btn" id="cal-admin-next"
+                                    aria-label="Periodo siguiente">
+                                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                                </button>
+                                <h3 class="cal-period-title" id="cal-admin-period-label"></h3>
+                            </div>
+
+                            <div class="cal-filter-wrap">
+                                <label for="cal-status-filter" class="visually-hidden">Filtrar por estatus</label>
+                                <select id="cal-status-filter" class="compact-select">
+                                    <option value="all">Todos los estatus</option>
+                                    <option value="pending">⏳ Pendientes</option>
+                                    <option value="confirmed">✅ Confirmadas</option>
+                                    <option value="completed">🚘 Atendidas</option>
+                                    <option value="cancelled">✕ Canceladas</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="status-legend" aria-hidden="true">
+                            <span><i class="dot dot-pending"></i> Pendiente</span>
+                            <span><i class="dot dot-confirmed"></i> Confirmada</span>
+                            <span><i class="dot dot-completed"></i> Atendida</span>
+                            <span><i class="dot dot-cancelled"></i> Cancelada</span>
+                        </div>
+
+                        <!-- Vista A: Mes + Inspector Lateral -->
+                        <div id="cal-subview-month" class="cal-month-layout">
+                            <div class="admin-month-board">
+                                <div class="admin-weekdays-header">
+                                    <span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span>
+                                </div>
+                                <div class="admin-month-grid" id="admin-month-grid"></div>
+                            </div>
+
+                            <aside class="admin-day-inspector" aria-label="Detalle del día seleccionado">
+                                <div class="inspector-header">
+                                    <div>
+                                        <div class="inspector-eyebrow">Día seleccionado</div>
+                                        <h3 id="inspector-date-title"></h3>
+                                    </div>
+                                    <span class="badge-pill" id="inspector-date-badge"></span>
+                                </div>
+                                <div class="inspector-actions">
+                                    <button type="button" class="btn-secondary btn-sm" id="btn-toggle-block-day">
+                                        Bloquear Día
+                                    </button>
+                                    <button type="button" class="btn-primary btn-sm" id="btn-inspector-new-apt">
+                                        + Agendar aquí
+                                    </button>
+                                </div>
+                                <div class="inspector-apts-list" id="inspector-apts-list"></div>
+                            </aside>
+                        </div>
+
+                        <!-- Vista B: Día con Bloqueo/Desbloqueo de Horarios por Clic -->
+                        <div id="cal-subview-day" hidden>
+                            <div class="week-strip" id="admin-week-strip" role="group"
+                                aria-label="Días de la semana seleccionada"></div>
+                            <div class="dayview-bar">
+                                <h3 id="dayview-title"></h3>
+                                <div class="header-btn-group">
+                                    <button type="button" class="btn-secondary btn-sm" id="btn-dayview-block-day">
+                                        Bloquear Día Completo
+                                    </button>
+                                    <button type="button" class="btn-primary btn-sm" id="btn-dayview-new-apt">
+                                        + Nueva Cita en este Día
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="day-timeline" id="admin-day-timeline"></div>
+                        </div>
+
+                        <!-- Vista C: Lista Completa de Citas -->
+                        <div id="cal-subview-list" hidden>
+                            <div class="toolbar-row" style="margin-top: 8px;">
+                                <search class="search-wrapper">
+                                    <form id="apt-search-form" action="#" method="GET">
+                                        <label for="search-appointments" class="visually-hidden">Buscar citas</label>
+                                        <span class="material-symbols-outlined search-icon"
+                                            aria-hidden="true">search</span>
+                                        <input type="search" id="search-appointments" name="q"
+                                            placeholder="Buscar por cliente, teléfono, fecha o vehículo..."
+                                            autocorrect="off" autocapitalize="none" spellcheck="false">
+                                    </form>
+                                </search>
+                                <div class="toolbar-hint" id="appointments-count-label"></div>
+                            </div>
+
+                            <div tabindex="0" role="region" aria-labelledby="appointments-caption"
+                                class="table-wrapper">
+                                <table class="crud-table apts-table" id="appointments-table">
+                                    <caption id="appointments-caption" class="visually-hidden">
+                                        Listado general de citas de pruebas de manejo y visitas
+                                    </caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Fecha y Hora</th>
+                                            <th scope="col">Cliente</th>
+                                            <th scope="col">Vehículo / Motivo</th>
+                                            <th scope="col">Estatus</th>
+                                            <th scope="col">WhatsApp al Cliente (1 Clic)</th>
+                                            <th scope="col" class="col-actions">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="appointments-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     MÓDULO 3: SIMULADOR DE FINANCIAMIENTO
+                     ========================================== -->
+                <div role="tabpanel" id="panel-financing" aria-labelledby="tab-financing" hidden>
+                    <div class="panel-box">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Parámetros del Simulador de Financiamiento</h2>
+                                <p>Ajusta las reglas financieras que calculan las mensualidades estimadas en las
+                                    tarjetas del catálogo, en la ficha técnica de cada auto y en el simulador
+                                    interactivo.</p>
+                            </div>
+                        </div>
+
+                        <form id="form-financing-settings" class="settings-form"
+                            aria-label="Configuración del simulador de crédito">
+                            <fieldset class="field-section">
+                                <legend>Porcentajes de Enganche y Tasa Anual Referencial</legend>
+                                <div class="fields-grid-4">
+                                    <div class="field">
+                                        <label for="fin-min-down">% Enganche Mínimo <span
+                                                aria-hidden="true">*</span></label>
+                                        <input type="number" id="fin-min-down" min="5" max="80" step="1" required>
+                                        <span class="hint">Ej. 20%</span>
+                                    </div>
+                                    <div class="field">
+                                        <label for="fin-max-down">% Enganche Máximo <span
+                                                aria-hidden="true">*</span></label>
+                                        <input type="number" id="fin-max-down" min="20" max="95" step="1" required>
+                                        <span class="hint">Ej. 70%</span>
+                                    </div>
+                                    <div class="field">
+                                        <label for="fin-default-down">% Enganche por Defecto <span
+                                                aria-hidden="true">*</span></label>
+                                        <input type="number" id="fin-default-down" min="5" max="90" step="1" required>
+                                        <span class="hint">Usado para la mensualidad en catálogo (ej. 30%).</span>
+                                    </div>
+                                    <div class="field">
+                                        <label for="fin-annual-rate">Tasa Anual Referencial (%) <span
+                                                aria-hidden="true">*</span></label>
+                                        <input type="number" id="fin-annual-rate" min="0" max="60" step="0.01" required>
+                                        <span class="hint">Ej. 14.99% anual</span>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="field-section">
+                                <legend>Plazos en Meses, Bancos Aliados y Leyenda Legal</legend>
+                                <div class="fields-grid-2">
+                                    <div class="field">
+                                        <label for="fin-terms-wrap">Plazos Disponibles en Meses <span
+                                                aria-hidden="true">*</span></label>
+                                        <div class="terms-checkbox-group" id="fin-terms-wrap">
+                                            <label class="term-check"><input type="checkbox" value="12"> 12
+                                                meses</label>
+                                            <label class="term-check"><input type="checkbox" value="18"> 18
+                                                meses</label>
+                                            <label class="term-check"><input type="checkbox" value="24"> 24
+                                                meses</label>
+                                            <label class="term-check"><input type="checkbox" value="36"> 36
+                                                meses</label>
+                                            <label class="term-check"><input type="checkbox" value="48"> 48
+                                                meses</label>
+                                            <label class="term-check"><input type="checkbox" value="60"> 60
+                                                meses</label>
+                                            <label class="term-check"><input type="checkbox" value="72"> 72
+                                                meses</label>
+                                        </div>
+                                        <span class="hint">Selecciona los plazos que podrá elegir el cliente.</span>
+                                    </div>
+
+                                    <div class="field">
+                                        <label for="fin-default-term">Plazo por Defecto (Meses)</label>
+                                        <select id="fin-default-term">
+                                            <option value="12">12 meses</option>
+                                            <option value="24">24 meses</option>
+                                            <option value="36">36 meses</option>
+                                            <option value="48">48 meses</option>
+                                            <option value="60">60 meses</option>
+                                            <option value="72">72 meses</option>
+                                        </select>
+                                        <span class="hint">Plazo base mostrado al abrir el simulador y fichas.</span>
+                                    </div>
+                                </div>
+
+                                <div class="field">
+                                    <label for="fin-banks">Bancos y Financieras Aliadas</label>
+                                    <input type="text" id="fin-banks"
+                                        placeholder="Ej. BBVA, Scotiabank, Banorte, Santander y Hey Banco">
+                                </div>
+
+                                <div class="field">
+                                    <label for="fin-disclaimer">Texto Legal / Nota Informativa del Simulador</label>
+                                    <textarea id="fin-disclaimer" rows="2"></textarea>
+                                </div>
+
+                                <div class="field">
+                                    <label for="fin-requirements">Lista de Requisitos (uno por línea)</label>
+                                    <textarea id="fin-requirements" rows="4"></textarea>
+                                </div>
+
+                                <!-- Vista previa rápida de corrida -->
+                                <div class="finance-live-preview" id="fin-live-preview"></div>
+                            </fieldset>
+
+                            <div class="form-footer-bar">
+                                <button type="submit" class="btn-primary">
+                                    <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                                    Guardar Parámetros Financieros
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     MÓDULO 4: CONTACTO, WHATSAPP, HORARIOS Y SUCURSALES
+                     ========================================== -->
+                <div role="tabpanel" id="panel-contact" aria-labelledby="tab-contact" hidden>
+                    <div class="panel-stack">
+                        <div class="panel-box">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Teléfonos, WhatsApp, Horarios Comerciales y Mapa</h2>
+                                    <p>Actualiza las líneas de atención, el WhatsApp que recibe cotizaciones y citas,
+                                        horarios visibles, dirección principal y redes sociales.</p>
+                                </div>
+                            </div>
+
+                            <form id="form-contact-settings" class="settings-form"
+                                aria-label="Datos de contacto, WhatsApp y horarios">
+                                <fieldset class="field-section">
+                                    <legend>WhatsApp Principal y Teléfonos de Piso</legend>
+                                    <div class="fields-grid-2">
+                                        <div class="field">
+                                            <label for="cfg-whatsapp">WhatsApp Principal (Cotizaciones y Citas) <span
+                                                    aria-hidden="true">*</span></label>
+                                            <input type="text" id="cfg-whatsapp" inputmode="tel" autocomplete="tel"
+                                                required aria-describedby="wa-preview-hint">
+                                            <div class="field-hint-row" id="wa-preview-hint">
+                                                <span>Enlace activo: <code
+                                                        id="wa-live-preview">https://wa.me/525554829100</code></span>
+                                                <a href="#" target="_blank" rel="noopener noreferrer" id="btn-test-wa"
+                                                    class="inline-link">Probar WhatsApp ↗</a>
+                                            </div>
+                                        </div>
+
+                                        <div class="field">
+                                            <label for="cfg-phone">Teléfono Principal Visible <span
+                                                    aria-hidden="true">*</span></label>
+                                            <input type="text" id="cfg-phone" inputmode="tel" autocomplete="tel"
+                                                required placeholder="Ej. (55) 5482-9100">
+                                        </div>
+
+                                        <div class="field">
+                                            <label for="cfg-secondary-phone">Teléfono Secundario / Oficina
+                                                (Opcional)</label>
+                                            <input type="text" id="cfg-secondary-phone" inputmode="tel"
+                                                autocomplete="tel" placeholder="Ej. (55) 5482-9105">
+                                        </div>
+
+                                        <div class="field">
+                                            <label for="cfg-email">Correo Electrónico de Ventas</label>
+                                            <input type="email" id="cfg-email" autocomplete="email"
+                                                placeholder="ventas@lote.mx">
+                                        </div>
+                                    </div>
+
+                                    <div class="field">
+                                        <label for="cfg-wa-message">Mensaje Predeterminado de WhatsApp (Botón
+                                            Flotante)</label>
+                                        <textarea id="cfg-wa-message" rows="2"></textarea>
+                                    </div>
+                                </fieldset>
+
+                                <fieldset class="field-section">
+                                    <legend>Horarios Comerciales Visibles</legend>
+                                    <div class="fields-grid-3">
+                                        <div class="field">
+                                            <label for="cfg-hours-week">Lunes a Viernes</label>
+                                            <input type="text" id="cfg-hours-week"
+                                                placeholder="Lunes a Viernes: 9:00 AM – 7:00 PM">
+                                        </div>
+                                        <div class="field">
+                                            <label for="cfg-hours-sat">Sábados</label>
+                                            <input type="text" id="cfg-hours-sat"
+                                                placeholder="Sábados: 9:30 AM – 5:00 PM">
+                                        </div>
+                                        <div class="field">
+                                            <label for="cfg-hours-sun">Domingos / Festivos</label>
+                                            <input type="text" id="cfg-hours-sun"
+                                                placeholder="Domingos: 10:00 AM – 3:00 PM">
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <fieldset class="field-section">
+                                    <legend>Dirección Principal, Google Maps y Redes Sociales</legend>
+                                    <div class="fields-grid-2">
+                                        <div class="field">
+                                            <label for="cfg-short-address">Dirección Corta (Topbar)</label>
+                                            <input type="text" id="cfg-short-address"
+                                                placeholder="Ej. Blvd. Díaz Ordaz #102 esq. Av. Juárez, Chihuahua">
+                                        </div>
+                                        <div class="field">
+                                            <label for="cfg-reference">Referencia de Ubicación</label>
+                                            <input type="text" id="cfg-reference"
+                                                placeholder="Ej. Frente a Metrobús Francia">
+                                        </div>
+                                    </div>
+
+                                    <div class="field">
+                                        <label for="cfg-address">Dirección Completa</label>
+                                        <textarea id="cfg-address" rows="2"></textarea>
+                                    </div>
+
+                                    <div class="field">
+                                        <label for="cfg-map-src">Google Maps Embed (URL o código
+                                            <code>&lt;iframe&gt;</code>)</label>
+                                        <input type="text" id="cfg-map-src" autocorrect="off" spellcheck="false">
+                                        <span class="hint">Pega la URL de embed o el bloque completo
+                                            <code>&lt;iframe src="..."&gt;</code> de Google Maps.</span>
+                                    </div>
+
+                                    <div class="fields-grid-4">
+                                        <div class="field">
+                                            <label for="cfg-social-fb">Facebook</label>
+                                            <input type="text" id="cfg-social-fb"
+                                                placeholder="https://facebook.com/...">
+                                        </div>
+                                        <div class="field">
+                                            <label for="cfg-social-ig">Instagram</label>
+                                            <input type="text" id="cfg-social-ig"
+                                                placeholder="https://instagram.com/...">
+                                        </div>
+                                        <div class="field">
+                                            <label for="cfg-social-tt">TikTok</label>
+                                            <input type="text" id="cfg-social-tt" placeholder="https://tiktok.com/@...">
+                                        </div>
+                                        <div class="field">
+                                            <label for="cfg-social-maps">Link Directo Google Maps</label>
+                                            <input type="text" id="cfg-social-maps"
+                                                placeholder="https://maps.app.goo.gl/...">
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <fieldset class="field-section">
+                                    <legend>Protección Opcional con PIN en este Panel</legend>
+                                    <div class="pin-toggle-row">
+                                        <input type="checkbox" id="cfg-pin-enabled">
+                                        <label for="cfg-pin-enabled">Solicitar PIN al abrir <code>/admin</code>
+                                            (desmarcado = acceso directo sin bloqueo)</label>
+                                    </div>
+                                    <div class="fields-grid-2">
+                                        <div class="field">
+                                            <label for="cfg-pin-code">PIN Operativo</label>
+                                            <div class="pin-input-wrap">
+                                                <input type="password" id="cfg-pin-code" maxlength="16"
+                                                    placeholder="1234">
+                                                <button type="button" class="icon-btn pin-eye-btn"
+                                                    id="btn-toggle-cfg-pin" aria-pressed="false"
+                                                    aria-label="Mostrar PIN">
+                                                    <span class="material-symbols-outlined"
+                                                        aria-hidden="true">visibility</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+
+                                <div class="form-footer-bar">
+                                    <button type="submit" class="btn-primary">
+                                        <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                                        Guardar Contacto y Horarios
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- CRUD de Sucursales -->
+                        <div class="panel-box">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Sucursales y Puntos de Exhibición</h2>
+                                    <p>Administra la sede matriz o agrega sucursales adicionales con su propia
+                                        dirección, teléfono, WhatsApp, horario e iframe de Google Maps.</p>
+                                </div>
+                                <button type="button" class="btn-primary" id="btn-add-branch">
+                                    <span class="material-symbols-outlined" aria-hidden="true">add_location_alt</span>
+                                    Agregar Sucursal
+                                </button>
+                            </div>
+
+                            <div class="branches-list" id="branches-admin-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==========================================
+         DIALOG 1: AGREGAR / EDITAR VEHÍCULO DEL INVENTARIO
+         ========================================== -->
+    <dialog id="vehicle-dialog-admin" class="admin-dialog vehicle-admin-dialog" closedby="any"
+        aria-labelledby="veh-dialog-title">
+        <div class="dialog-card">
+            <div class="dialog-header">
+                <h1 id="veh-dialog-title">Agregar Vehículo</h1>
+                <button type="button" class="icon-close-btn" data-close-dialog="vehicle-dialog-admin"
+                    aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <form id="vehicle-form-admin" class="settings-form">
+                <input type="hidden" id="veh-index">
+                <input type="hidden" id="veh-id">
+
+                <fieldset class="field-section">
+                    <legend>Datos Principales y Precio</legend>
+                    <div class="fields-grid-3">
+                        <div class="field">
+                            <label for="veh-make">Marca <span aria-hidden="true">*</span></label>
+                            <input type="text" id="veh-make" required placeholder="Ej. Toyota, BMW, Ford">
+                        </div>
+                        <div class="field">
+                            <label for="veh-model">Modelo <span aria-hidden="true">*</span></label>
+                            <input type="text" id="veh-model" required placeholder="Ej. Tacoma, CX-5, Jetta">
+                        </div>
+                        <div class="field">
+                            <label for="veh-year">Año <span aria-hidden="true">*</span></label>
+                            <input type="number" id="veh-year" min="1950" max="2028" required placeholder="2023">
+                        </div>
+                    </div>
+
+                    <div class="fields-grid-3">
+                        <div class="field">
+                            <label for="veh-version">Versión / Paquete <span aria-hidden="true">*</span></label>
+                            <input type="text" id="veh-version" required placeholder="Ej. TRD Sport 4x4 V6">
+                        </div>
+                        <div class="field">
+                            <label for="veh-price">Precio de Contado (MXN) <span aria-hidden="true">*</span></label>
+                            <input type="number" id="veh-price" min="0" step="1000" required placeholder="549000">
+                        </div>
+                        <div class="field">
+                            <label for="veh-mileage">Kilometraje (km)</label>
+                            <input type="number" id="veh-mileage" min="0" step="100" placeholder="28500">
+                        </div>
+                    </div>
+
+                    <div class="fields-grid-4">
+                        <div class="field">
+                            <label for="veh-status">Estatus Comercial</label>
+                            <select id="veh-status">
+                                <option value="available">🟢 Disponible</option>
+                                <option value="reserved">🟡 Apartado</option>
+                                <option value="sold">🔴 Vendido</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="veh-body">Carrocería</label>
+                            <select id="veh-body">
+                                <option value="SUV">SUV</option>
+                                <option value="Sedán">Sedán</option>
+                                <option value="Pickup">Pickup</option>
+                                <option value="Hatchback">Hatchback</option>
+                                <option value="Deportivo">Deportivo</option>
+                                <option value="Clásico">Clásico</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="veh-transmission">Transmisión</label>
+                            <select id="veh-transmission">
+                                <option value="Automática">Automática</option>
+                                <option value="Manual">Manual</option>
+                                <option value="CVT">CVT</option>
+                                <option value="DSG">DSG / Doble Embrague</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="veh-fuel">Combustible</label>
+                            <select id="veh-fuel">
+                                <option value="Gasolina">Gasolina</option>
+                                <option value="Híbrido">Híbrido</option>
+                                <option value="Diésel">Diésel</option>
+                                <option value="Eléctrico">Eléctrico</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="fields-grid-4">
+                        <div class="field">
+                            <label for="veh-traction">Tracción</label>
+                            <input type="text" id="veh-traction" placeholder="Ej. 4x4, AWD, FWD, RWD">
+                        </div>
+                        <div class="field">
+                            <label for="veh-engine">Motor</label>
+                            <input type="text" id="veh-engine" placeholder="Ej. 2.5L Turbo 228 HP">
+                        </div>
+                        <div class="field">
+                            <label for="veh-ext-color">Color Exterior</label>
+                            <input type="text" id="veh-ext-color" placeholder="Ej. Gris Grafito">
+                        </div>
+                        <div class="field">
+                            <label for="veh-int-color">Color / Vestidura Interior</label>
+                            <input type="text" id="veh-int-color" placeholder="Ej. Piel Negra">
+                        </div>
+                    </div>
+
+                    <div class="fields-grid-2">
+                        <div class="field">
+                            <label for="veh-badge">Badge Promocional (Etiqueta en foto)</label>
+                            <input type="text" id="veh-badge"
+                                placeholder="Ej. Único Dueño · Garantía de Agencia · IVA al 100%">
+                        </div>
+                        <div class="field" style="justify-content: center; padding-top: 20px;">
+                            <label class="pin-toggle-row" for="veh-featured">
+                                <input type="checkbox" id="veh-featured">
+                                <span>Destacar este vehículo al inicio del catálogo</span>
+                            </label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="field-section">
+                    <legend>Fotografía Principal y Galería</legend>
+                    <div class="field">
+                        <label for="veh-image">Foto Principal (URL o subir archivo comprimido) <span
+                                aria-hidden="true">*</span></label>
+                        <div class="input-with-upload">
+                            <input type="text" id="veh-image" required placeholder="https://... o sube desde tu equipo">
+                            <label class="btn-secondary btn-upload" for="upload-veh-main">
+                                <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+                                Subir Principal
+                            </label>
+                            <input type="file" id="upload-veh-main" accept="image/*" class="visually-hidden">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-hint-row">
+                            <label for="veh-gallery">Fotos de Galería (una URL o imagen por línea)</label>
+                            <label class="btn-secondary btn-sm" for="upload-veh-gallery" style="cursor:pointer;">
+                                <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
+                                Agregar Fotos desde Archivo
+                            </label>
+                            <input type="file" id="upload-veh-gallery" accept="image/*" multiple
+                                class="visually-hidden">
+                        </div>
+                        <textarea id="veh-gallery" rows="3"
+                            placeholder="Pega URLs adicionales (una por línea) o usa el botón para comprimir y anexar fotos locales."></textarea>
+                        <div class="gallery-mini-strip" id="veh-gallery-preview"></div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="field-section">
+                    <legend>Especificaciones Legales, Técnicas y Equipamiento</legend>
+                    <div class="fields-grid-3">
+                        <div class="field">
+                            <label for="veh-spec-factura">Tipo de Factura</label>
+                            <input type="text" id="veh-spec-factura" placeholder="Ej. Original de Agencia">
+                        </div>
+                        <div class="field">
+                            <label for="veh-spec-duenos">Número de Dueños</label>
+                            <input type="text" id="veh-spec-duenos" placeholder="Ej. Único Dueño">
+                        </div>
+                        <div class="field">
+                            <label for="veh-spec-garantia">Garantía Incluida</label>
+                            <input type="text" id="veh-spec-garantia"
+                                placeholder="Ej. 12 meses en motor y transmisión">
+                        </div>
+                    </div>
+
+                    <div class="fields-grid-2">
+                        <div class="field">
+                            <label for="veh-spec-potencia">Potencia / Torque</label>
+                            <input type="text" id="veh-spec-potencia" placeholder="Ej. 278 HP @ 6,000 RPM">
+                        </div>
+                        <div class="field">
+                            <label for="veh-spec-rines">Rines</label>
+                            <input type="text" id="veh-spec-rines" placeholder="Ej. Aluminio 19 pulgadas">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="veh-features">Lista de Equipamiento Destacado (un elemento por línea)</label>
+                        <textarea id="veh-features" rows="4"
+                            placeholder="Quemacocos panorámico&#10;Apple CarPlay inalámbrico&#10;Cámara 360°"></textarea>
+                    </div>
+                </fieldset>
+
+                <div class="dialog-actions">
+                    <button type="button" class="btn-secondary" data-close-dialog="vehicle-dialog-admin">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Vehículo</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- ==========================================
+         DIALOG 2: CREAR / EDITAR CITA DE PRUEBA DE MANEJO
+         ========================================== -->
+    <dialog id="appointment-dialog-admin" class="admin-dialog" closedby="any" aria-labelledby="apt-dialog-title">
+        <div class="dialog-card">
+            <div class="dialog-header">
+                <h1 id="apt-dialog-title">Cita de Prueba de Manejo</h1>
+                <button type="button" class="icon-close-btn" data-close-dialog="appointment-dialog-admin"
+                    aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <div class="patient-wa-banner">
+                <div class="wa-banner-label">
+                    <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                    <span>Acciones rápidas por WhatsApp hacia el cliente:</span>
+                </div>
+                <div class="wa-banner-buttons">
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn-wa-action btn-wa-confirm"
+                        id="apt-btn-wa-confirm">
+                        ✅ Enviar Confirmación WA
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn-wa-action btn-wa-remind"
+                        id="apt-btn-wa-reminder">
+                        🔔 Enviar Recordatorio WA
+                    </a>
+                </div>
+            </div>
+
+            <form id="appointment-form-admin" class="settings-form">
+                <input type="hidden" id="apt-id">
+
+                <div class="fields-grid-2">
+                    <div class="field">
+                        <label for="apt-status">Estatus de la Cita</label>
+                        <select id="apt-status">
+                            <option value="pending">⏳ Pendiente</option>
+                            <option value="confirmed">✅ Confirmada</option>
+                            <option value="completed">🚘 Atendida</option>
+                            <option value="cancelled">✕ Cancelada</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="apt-type">Motivo de Visita</label>
+                        <select id="apt-type">
+                            <option value="Prueba de Manejo">Prueba de Manejo</option>
+                            <option value="Visita e Inspección Física">Visita e Inspección Física</option>
+                            <option value="Prueba + Avalúo Toma a Cuenta">Prueba + Avalúo Toma a Cuenta</option>
+                            <option value="Trámite de Crédito Automotriz">Trámite de Crédito Automotriz</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="fields-grid-2">
+                    <div class="field">
+                        <label for="apt-client-name">Nombre del Cliente <span aria-hidden="true">*</span></label>
+                        <input type="text" id="apt-client-name" required placeholder="Ej. Mauricio Cárdenas">
+                    </div>
+                    <div class="field">
+                        <label for="apt-client-phone">WhatsApp / Teléfono del Cliente <span
+                                aria-hidden="true">*</span></label>
+                        <input type="tel" id="apt-client-phone" required placeholder="Ej. +52 55 4821 9034">
+                    </div>
+                </div>
+
+                <div class="fields-grid-2">
+                    <div class="field">
+                        <label for="apt-vehicle">Vehículo de Interés</label>
+                        <select id="apt-vehicle"></select>
+                    </div>
+                    <div class="field" id="apt-branch-field">
+                        <label for="apt-branch">Sucursal</label>
+                        <select id="apt-branch"></select>
+                    </div>
+                </div>
+
+                <div class="fields-grid-2">
+                    <div class="field">
+                        <label for="apt-date">Fecha de la Cita <span aria-hidden="true">*</span></label>
+                        <input type="date" id="apt-date" required>
+                    </div>
+                    <div class="field">
+                        <label for="apt-time">Horario <span aria-hidden="true">*</span></label>
+                        <select id="apt-time" required></select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="apt-notes">Notas para el Asesor</label>
+                    <textarea id="apt-notes" rows="2"
+                        placeholder="Ej. Interesado en enganche del 30%, viene con su mecánico..."></textarea>
+                </div>
+
+                <p id="apt-error-msg" class="form-error-text" role="alert"></p>
+
+                <div class="dialog-actions dialog-actions-split">
+                    <button type="button" class="btn-danger btn-sm" id="btn-delete-apt" hidden>Eliminar Cita</button>
+                    <div class="row-actions" style="margin-left: auto;">
+                        <button type="button" class="btn-secondary"
+                            data-close-dialog="appointment-dialog-admin">Cancelar</button>
+                        <button type="submit" class="btn-primary">Guardar Cita</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- ==========================================
+         DIALOG 3: CONFIGURAR DÍAS Y HORARIOS HÁBILES DEL CALENDARIO
+         ========================================== -->
+    <dialog id="schedule-dialog-admin" class="admin-dialog schedule-dialog" closedby="any"
+        aria-labelledby="sched-dialog-title">
+        <div class="dialog-card">
+            <div class="dialog-header">
+                <h1 id="sched-dialog-title">Horarios Hábiles y Días Bloqueados</h1>
+                <button type="button" class="icon-close-btn" data-close-dialog="schedule-dialog-admin"
+                    aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <form id="schedule-form-admin" class="settings-form">
+                <div class="fields-grid-2">
+                    <div class="field">
+                        <label for="sched-slot-duration">Duración por bloque de cita</label>
+                        <select id="sched-slot-duration">
+                            <option value="30">Cada 30 minutos</option>
+                            <option value="45">Cada 45 minutos</option>
+                            <option value="60">Cada 60 minutos (1 hora)</option>
+                            <option value="90">Cada 90 minutos</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="sched-lead-time">Anticipación mínima mismo día</label>
+                        <select id="sched-lead-time">
+                            <option value="0">Sin anticipación mínima</option>
+                            <option value="30">30 minutos antes</option>
+                            <option value="60">1 hora antes</option>
+                            <option value="120">2 horas antes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <fieldset class="field-section">
+                    <legend>Días Abiertos y Horario de Atención de Citas</legend>
+                    <div class="sched-days-table-wrap">
+                        <table class="sched-days-table">
+                            <thead>
+                                <tr>
+                                    <th>Día</th>
+                                    <th>Abierto</th>
+                                    <th>Apertura</th>
+                                    <th>Cierre</th>
+                                    <th>Inicio Comida</th>
+                                    <th>Fin Comida</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sched-days-tbody"></tbody>
+                        </table>
+                    </div>
+                </fieldset>
+
+                <fieldset class="field-section">
+                    <legend>Días Festivos o Inhábiles Bloqueados</legend>
+                    <div class="input-with-upload">
+                        <input type="date" id="sched-block-date-input" aria-label="Seleccionar fecha a bloquear">
+                        <button type="button" class="btn-secondary" id="btn-add-blocked-date">Bloquear Fecha</button>
+                    </div>
+                    <div class="blocked-dates-chips" id="sched-blocked-dates-list"></div>
+                </fieldset>
+
+                <div class="dialog-actions">
+                    <button type="button" class="btn-secondary"
+                        data-close-dialog="schedule-dialog-admin">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Disponibilidad</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- ==========================================
+         DIALOG 4: AGREGAR / EDITAR SUCURSAL
+         ========================================== -->
+    <dialog id="branch-dialog-admin" class="admin-dialog" closedby="any" aria-labelledby="branch-dialog-title">
+        <div class="dialog-card">
+            <div class="dialog-header">
+                <h1 id="branch-dialog-title">Sucursal del Lote</h1>
+                <button type="button" class="icon-close-btn" data-close-dialog="branch-dialog-admin"
+                    aria-label="Cerrar ventana">&times;</button>
+            </div>
+            <form id="branch-form-admin" class="settings-form">
+                <input type="hidden" id="br-index">
+                <div class="fields-grid-2">
+                    <div class="field">
+                        <label for="br-short">Nombre Corto (Pestaña) <span aria-hidden="true">*</span></label>
+                        <input type="text" id="br-short" required placeholder="Ej. Sucursal Norte">
+                    </div>
+                    <div class="field">
+                        <label for="br-name">Nombre Completo <span aria-hidden="true">*</span></label>
+                        <input type="text" id="br-name" required placeholder="Ej. Sucursal Satélite · Periférico">
+                    </div>
+                </div>
+                <div class="fields-grid-2">
+                    <div class="field">
+                        <label for="br-wa">WhatsApp de la Sucursal <span aria-hidden="true">*</span></label>
+                        <input type="tel" id="br-wa" required placeholder="525554829100">
+                    </div>
+                    <div class="field">
+                        <label for="br-phone">Teléfono Fijo / Ventas</label>
+                        <input type="tel" id="br-phone" placeholder="(55) 5482-9100">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="br-hours">Horario de esta Sucursal</label>
+                    <input type="text" id="br-hours" placeholder="Lun–Sáb 9:00–19:00 · Dom 10:00–15:00">
+                </div>
+                <div class="field">
+                    <label for="br-address">Dirección Completa <span aria-hidden="true">*</span></label>
+                    <textarea id="br-address" rows="2" required></textarea>
+                </div>
+                <div class="field">
+                    <label for="br-map">Google Maps Embed (URL o <code>&lt;iframe&gt;</code>)</label>
+                    <input type="text" id="br-map" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="dialog-actions">
+                    <button type="button" class="btn-secondary"
+                        data-close-dialog="branch-dialog-admin">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Sucursal</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- ==========================================
+         DIALOG 5: CONFIRMACIÓN SEGURA
+         ========================================== -->
+    <dialog id="confirm-dialog" class="admin-dialog confirm-dialog" closedby="any"
+        aria-labelledby="confirm-dialog-title">
+        <div class="dialog-card">
+            <h1 id="confirm-dialog-title" class="confirm-title">¿Confirmar acción?</h1>
+            <p id="confirm-dialog-message" class="confirm-desc"></p>
+            <form method="dialog" class="dialog-actions">
+                <button type="submit" value="cancel" class="btn-secondary" autofocus>Cancelar</button>
+                <button type="submit" value="confirm" class="btn-danger" id="confirm-dialog-accept">Confirmar</button>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- Scripts -->
+    <script src="js/config-v2.js?v=1"></script>
+    <script src="js/data-service.js?v=1"></script>
+    <script src="js/admin.js?v=1"></script>
+</body>
+
+</html>
